@@ -69,6 +69,7 @@ def load_dishes(settings):
             "veg": (row.get("veg") or "yes").lower() in ("yes", "y", "true", "1", "veg"),
             "not_on": {d.strip().lower()[:3] for d in re.split(r"[,/ ]+", row.get("not on", "") or row.get("not_on", "")) if d.strip()},
             "skip": (row.get("skip") or "").lower() in ("yes", "y", "true", "1"),
+            "goes_with": {g.strip().lower() for g in (row.get("goes with") or row.get("goes_with") or "").split(",") if g.strip()},
         })
     return dishes
 
@@ -86,6 +87,22 @@ def load_history(today):
     return last_served
 
 
+def goes_together(a, b, meal_dishes):
+    """Can dishes a and b share a meal?
+
+    If a dish lists "goes with" dishes from some course, only those can be
+    picked for that course. Courses it doesn't mention are left free.
+    """
+    for x, y in ((a, b), (b, a)):
+        if not x["goes_with"]:
+            continue
+        listed_here = {d["dish"].lower() for d in meal_dishes
+                       if d["course"] == y["course"]} & x["goes_with"]
+        if listed_here and y["dish"].lower() not in listed_here:
+            return False
+    return True
+
+
 def pick(dishes, settings, last_served, for_date):
     """Return [(meal, [dish, ...]), ...] for the day."""
     day = DAYS[for_date.weekday()]
@@ -100,11 +117,16 @@ def pick(dishes, settings, last_served, for_date):
         for d in meal_dishes:
             if d["course"] not in courses:
                 courses.append(d["course"])
+        # Courses whose dishes list "goes with" are picked first, so they lead the combination.
+        courses.sort(key=lambda c: not any(d["goes_with"] for d in meal_dishes if d["course"] == c))
         chosen = []
         for course in courses:
+            if any(c["goes_with"] == {"none"} for c in chosen):
+                break  # e.g. poha comes alone
             ok = [d for d in meal_dishes if d["course"] == course and not d["skip"]
                   and day not in d["not_on"] and (d["veg"] or not veg_only)
-                  and d["dish"] not in used_today]
+                  and d["dish"] not in used_today
+                  and all(goes_together(c, d, meal_dishes) for c in chosen)]
             if not ok:
                 continue
             fresh = [d for d in ok

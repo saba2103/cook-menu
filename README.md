@@ -8,7 +8,7 @@ picks the next day's menu from the dish list and saves it in `menu.txt` and
 - **Change dishes:** edit the Google Sheet "Cook menu - dishes" (`dishes.csv` is a backup copy the job saves each night).
   Columns: `dish`, `meal` (Breakfast, Lunch, Dinner; several allowed; blank = any), `course` (any word, e.g. base / main / side: one dish is
   picked per course), `veg` (yes/no), `not on` (days, e.g. `Tue, Sat`),
-  `skip` (yes = leave it out for now).
+  `skip` (yes = leave it out for now), `goes with` (dishes this one pairs with, comma-separated; only those are picked for that course; `none` = served alone).
 - **Change the wording or rules:** edit `settings.json`
   (`meals`, `menu_for` (today or tomorrow), `header`, `footer`, `no_repeat_days`, `veg_only_days` such as `["Tue"]`, `cook_off_days` such as `["Sun"]`).
 - **Run it now:** Actions tab, "Nightly menu", "Run workflow".
