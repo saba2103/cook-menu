@@ -10,5 +10,5 @@ picks the next day's menu from the dish list and saves it in `menu.txt` and
   picked per course), `veg` (yes/no), `not on` (days, e.g. `Tue, Sat`),
   `skip` (yes = leave it out for now).
 - **Change the wording or rules:** edit `settings.json`
-  (`meals`, `menu_for` (today or tomorrow), `header`, `footer`, `no_repeat_days`, `veg_only_days` such as `["Tue"]`).
+  (`meals`, `menu_for` (today or tomorrow), `header`, `footer`, `no_repeat_days`, `veg_only_days` such as `["Tue"]`, `cook_off_days` such as `["Sun"]`).
 - **Run it now:** Actions tab, "Nightly menu", "Run workflow".

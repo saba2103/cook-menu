@@ -136,6 +136,10 @@ def main():
     for_date = datetime.now(IST).date()
     if settings.get("menu_for", "tomorrow") == "tomorrow":
         for_date += timedelta(days=1)
+    off = [d.lower()[:3] for d in settings.get("cook_off_days", [])]
+    if DAYS[for_date.weekday()] in off:
+        print(f"Cook is off on {for_date:%A}. No menu today.")
+        return
     dishes = load_dishes(settings)
     if not dishes:
         raise SystemExit("No dishes found. Check the sheet or dishes.csv.")
