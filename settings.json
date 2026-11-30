@@ -1,6 +1,10 @@
 {
-  "sheet_url": "",
-  "meals": ["Breakfast", "Lunch", "Dinner"],
+  "sheet_url": "https://docs.google.com/spreadsheets/d/1AK5MxXa0qmLthOLN9q_3-kBoOBWUPi4YFrQZNTi6KY0/edit",
+  "meals": [
+    "Breakfast",
+    "Lunch",
+    "Dinner"
+  ],
   "menu_for": "tomorrow",
   "header": "Hi! Menu for {day} {date}:",
   "footer": "Thank you!",

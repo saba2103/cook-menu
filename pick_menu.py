@@ -39,11 +39,22 @@ def sheet_csv_url(url):
 
 def load_dishes(settings):
     url = (os.environ.get("SHEET_URL") or settings.get("sheet_url") or "").strip()
+    local = os.path.join(HERE, "dishes.csv")
+    text = None
     if url:
-        with urllib.request.urlopen(sheet_csv_url(url), timeout=30) as r:
-            text = r.read().decode("utf-8-sig")
-    else:
-        with open(os.path.join(HERE, "dishes.csv"), encoding="utf-8-sig") as f:
+        try:
+            with urllib.request.urlopen(sheet_csv_url(url), timeout=30) as r:
+                fetched = r.read().decode("utf-8-sig")
+            if "dish" in fetched.splitlines()[0].lower() and "<html" not in fetched[:500].lower():
+                text = fetched
+                with open(local, "w", encoding="utf-8") as f:  # backup copy
+                    f.write(fetched)
+            else:
+                print("WARNING: sheet isn't shared as 'Anyone with the link'. Using last saved list.")
+        except Exception as e:
+            print(f"WARNING: couldn't read the sheet ({e}). Using last saved list.")
+    if text is None:
+        with open(local, encoding="utf-8-sig") as f:
             text = f.read()
     dishes = []
     for row in csv.DictReader(io.StringIO(text)):

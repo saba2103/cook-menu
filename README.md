@@ -5,7 +5,7 @@ picks the next day's menu from the dish list and saves it in `menu.txt` and
 `menu_encoded.txt`. The MacroDroid app on Saba's phone reads
 `menu_encoded.txt` at 9 PM and sends it to the cook on WhatsApp.
 
-- **Change dishes:** edit the Google Sheet (or `dishes.csv` if no sheet is set).
+- **Change dishes:** edit the Google Sheet "Cook menu - dishes" (`dishes.csv` is a backup copy the job saves each night).
   Columns: `dish`, `meal` (Breakfast, Lunch, Dinner; several allowed; blank = any), `course` (any word, e.g. base / main / side: one dish is
   picked per course), `veg` (yes/no), `not on` (days, e.g. `Tue, Sat`),
   `skip` (yes = leave it out for now).
