@@ -41,6 +41,9 @@ def parse_combos(rows):
     return combos
 
 
+STAPLE = re.compile(r"chapati|chutney|^dosa$|^idli$|sambar|rasam|^rice$")
+
+
 def items(c):
     """Dish names in a combo without quantities: 'Egg curry (2 eggs)' -> 'egg curry'."""
     return {re.sub(r"\(.*?\)", "", x).strip().lower() for x in c["menu"].split("+") if x.strip()}
@@ -89,9 +92,14 @@ def pick(combos, history_rows, for_date, settings):
             return None
         return rng.choices(pool, weights=[c["weight"] * variety(c) for c in pool])[0]
 
+    recent_bf = set()
+    for r in history_rows:
+        if 0 < (for_date - datetime.fromisoformat(r["date"]).date()).days <= 2:
+            for m in r["dishes"].split(" | "):
+                recent_bf |= {i for i in items({"menu": m}) if not STAPLE.search(i)}
     bf_cands = [c for c in combos if c["meal"] == "breakfast"
                 and not (prev_dinner_rice and (c["rice"] or c["carry"]))]
-    breakfast = choose(bf_cands)
+    breakfast = choose([c for c in bf_cands if not (items(c) & recent_bf)] or bf_cands)
 
     dn_cands = [c for c in combos if c["meal"] == "dinner"]
     if breakfast and breakfast["carry"]:
@@ -102,6 +110,13 @@ def pick(combos, history_rows, for_date, settings):
         sambar_bf = breakfast and any(i.startswith("sambar") for i in items(breakfast))
         if (breakfast and breakfast["rice"] and not sambar_bf) or prev_dinner_rice:
             dn_cands = [c for c in dn_cands if not c["rice"]]
+    # Soft rule: don't serve a main dish (e.g. vaazhakkai fry) again within 2 days.
+    recent = set()
+    for r in history_rows:
+        if 0 < (for_date - datetime.fromisoformat(r["date"]).date()).days <= 2:
+            for m in r["dishes"].split(" | "):
+                recent |= {i for i in items({"menu": m}) if not STAPLE.search(i)}
+    dn_cands = [c for c in dn_cands if not (items(c) & recent)] or dn_cands
     if breakfast:  # don't repeat a dish (e.g. omelette, egg curry) in both meals
         dn_cands = [c for c in dn_cands if not (items(c) & items(breakfast))] or dn_cands
     dinner = choose(dn_cands)
