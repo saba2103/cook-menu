@@ -3,7 +3,7 @@ sent to the cook, instead of building meals dish by dish.
 
 Rules (from Saba):
 - no rice dish for both breakfast and dinner on the same day
-  (except "sambar 2 times" days: the morning sambar is eaten with rice at night)
+  (exception, per Saba: pongal with sambar may be followed by a rice dinner)
 - if last night's dinner had rice, no rice breakfast (e.g. pongal) today
 - no rice dinner two nights in a row
 - a breakfast marked "sambar for dinner" is followed by a "sides only" dinner
@@ -76,7 +76,9 @@ def pick(combos, history_rows, for_date, settings):
         dn_cands = [c for c in dn_cands if c["sides_only"]]
     else:
         dn_cands = [c for c in dn_cands if not c["sides_only"]]
-        if (breakfast and breakfast["rice"]) or prev_dinner_rice:
+        # Exception: pongal with sambar may be followed by a rice dinner.
+        sambar_bf = breakfast and any(i.startswith("sambar") for i in items(breakfast))
+        if (breakfast and breakfast["rice"] and not sambar_bf) or prev_dinner_rice:
             dn_cands = [c for c in dn_cands if not c["rice"]]
     if breakfast:  # don't repeat a dish (e.g. omelette, egg curry) in both meals
         dn_cands = [c for c in dn_cands if not (items(c) & items(breakfast))] or dn_cands
