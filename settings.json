@@ -5,11 +5,16 @@
     "Dinner"
   ],
   "menu_for": "tomorrow",
-  "header": "Hi! Menu for {day} {date}:",
-  "footer": "Thank you!",
+  "header": "Hi Akka!\nMenu for {day} {date}:",
+  "footer": "",
   "no_repeat_days": 5,
   "veg_only_days": [],
   "cook_off_days": [
     "Sun"
-  ]
+  ],
+  "bullet": "• ",
+  "meal_labels": {
+    "Breakfast": "☀️ *Breakfast*",
+    "Dinner": "🌙 *Dinner*"
+  }
 }

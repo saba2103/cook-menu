@@ -155,6 +155,12 @@ def pick(dishes, settings, last_served, for_date):
                 carried.append((pick_one, meal))
                 notes[id(pick_one)] = "2 times"
         if chosen:
+            # Show dishes in the sheet's course order (e.g. base, main, side).
+            sheet_order = []
+            for d in meal_dishes:
+                if d["course"] not in sheet_order:
+                    sheet_order.append(d["course"])
+            chosen.sort(key=lambda d: sheet_order.index(d["course"]) if d["course"] in sheet_order else 99)
             result.append((meal, [(d, notes.get(id(d), "")) for d in chosen]))
     return result
 
@@ -164,10 +170,12 @@ def build_message(menu, settings, for_date):
         date=for_date.strftime("%d/%m"), day=for_date.strftime("%A"))]
     for meal, chosen in menu:
         if len(menu) > 1:
-            lines += ["", f"*{meal}*"]
+            label = settings.get("meal_labels", {}).get(meal, f"*{meal}*")
+            lines += ["", label]
+        bullet = settings.get("bullet", "- ")
         for d, note in chosen:
             extra = [x for x in (d["qty"], note) if x]
-            lines.append(f"- {d['dish']}" + (f" ({', '.join(extra)})" if extra else ""))
+            lines.append(f"{bullet}{d['dish']}" + (f" ({', '.join(extra)})" if extra else ""))
     if settings.get("footer"):
         lines += ["", settings["footer"]]
     return "\n".join(lines)
