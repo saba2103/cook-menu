@@ -1,1 +1,14 @@
-# cook-menu
+# Cook menu
+
+Every evening (about 7:45 PM India time) GitHub runs `pick_menu.py`, which
+picks the next day's menu from the dish list and saves it in `menu.txt` and
+`menu_encoded.txt`. The MacroDroid app on Saba's phone reads
+`menu_encoded.txt` at 9 PM and sends it to the cook on WhatsApp.
+
+- **Change dishes:** edit the Google Sheet (or `dishes.csv` if no sheet is set).
+  Columns: `dish`, `meal` (Breakfast, Lunch, Dinner; several allowed; blank = any), `course` (any word, e.g. base / main / side: one dish is
+  picked per course), `veg` (yes/no), `not on` (days, e.g. `Tue, Sat`),
+  `skip` (yes = leave it out for now).
+- **Change the wording or rules:** edit `settings.json`
+  (`meals`, `menu_for` (today or tomorrow), `header`, `footer`, `no_repeat_days`, `veg_only_days` such as `["Tue"]`).
+- **Run it now:** Actions tab, "Nightly menu", "Run workflow".

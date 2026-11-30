@@ -1,0 +1,31 @@
+name: Nightly menu
+
+on:
+  schedule:
+    # 14:07 UTC = 7:37 PM India time. Runs early because GitHub can start
+    # scheduled jobs late; the phone sends the message at 9 PM.
+    - cron: "7 14 * * *"
+  workflow_dispatch: {}   # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pick tonight's menu
+        env:
+          SHEET_URL: ${{ vars.SHEET_URL }}
+        run: python pick_menu.py
+      - name: Save it
+        run: |
+          git config user.name "menu-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add menu.txt menu_encoded.txt history.csv
+          git commit -m "Menu for $(TZ=Asia/Kolkata date +%F)" || echo "No change"
+          git push

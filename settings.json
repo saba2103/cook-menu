@@ -1,0 +1,9 @@
+{
+  "sheet_url": "",
+  "meals": ["Breakfast", "Lunch", "Dinner"],
+  "menu_for": "tomorrow",
+  "header": "Hi! Menu for {day} {date}:",
+  "footer": "Thank you!",
+  "no_repeat_days": 5,
+  "veg_only_days": []
+}
