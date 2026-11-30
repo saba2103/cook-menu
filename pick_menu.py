@@ -13,6 +13,7 @@ import json
 import os
 import random
 import re
+import sys
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -181,7 +182,18 @@ def build_message(menu, settings, for_date):
     return "\n".join(lines)
 
 
+def encode_only():
+    """After menu.txt is edited by hand, refresh the WhatsApp-ready copy."""
+    with open(os.path.join(HERE, "menu.txt"), encoding="utf-8") as f:
+        message = f.read().strip()
+    with open(os.path.join(HERE, "menu_encoded.txt"), "w", encoding="utf-8") as f:
+        f.write(urllib.parse.quote(message, safe=""))
+    print(message)
+
+
 def main():
+    if "--encode-only" in sys.argv:
+        return encode_only()
     settings = load_settings()
     for_date = datetime.now(IST).date()
     if settings.get("menu_for", "tomorrow") == "tomorrow":
@@ -193,6 +205,12 @@ def main():
     dishes = load_dishes(settings)
     if not dishes:
         raise SystemExit("No dishes found. Check the sheet or dishes.csv.")
+    hist = os.path.join(HERE, "history.csv")
+    if os.environ.get("FORCE") != "1" and os.path.exists(hist):
+        with open(hist, encoding="utf-8") as f:
+            if any(r["date"] == for_date.isoformat() for r in csv.DictReader(f)):
+                print(f"Menu for {for_date} already made (maybe reviewed). Leaving it. Set FORCE=1 to redo.")
+                return
     last_served = load_history(for_date)
     menu = pick(dishes, settings, last_served, for_date)
     message = build_message(menu, settings, for_date)

@@ -2,10 +2,16 @@ name: Nightly menu
 
 on:
   schedule:
-    # 14:07 UTC = 7:37 PM India time. Runs early because GitHub can start
-    # scheduled jobs late; the phone sends the message at 9 PM.
-    - cron: "7 14 * * *"
-  workflow_dispatch: {}   # lets you press "Run workflow" by hand
+    # 12:37 UTC = 6:07 PM India time, so the menu is ready for review at 7 PM.
+    # The phone sends it at 9 PM. A menu already made for that day is never
+    # overwritten (so a reviewed menu stays), unless run by hand with "redo".
+    - cron: "37 12 * * *"
+  workflow_dispatch:      # lets you press "Run workflow" by hand
+    inputs:
+      redo:
+        description: "Pick a fresh menu even if one exists"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,6 +27,7 @@ jobs:
       - name: Pick tonight's menu
         env:
           SHEET_URL: ${{ vars.SHEET_URL }}
+          FORCE: ${{ inputs.redo && '1' || '0' }}
         run: python pick_menu.py
       - name: Save it
         run: |

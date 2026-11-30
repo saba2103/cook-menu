@@ -11,4 +11,5 @@ picks the next day's menu from the dish list and saves it in `menu.txt` and
   `skip` (yes = leave it out for now), `goes with` (dishes this one pairs with, comma-separated; only those are picked for that course; `none` = served alone), `quantity` (e.g. 8, shown as "Dosa (8)"), `carries to dinner` (yes = cooked once for breakfast and dinner; dinner gets it in place of a fresh dish of that course).
 - **Change the wording or rules:** edit `settings.json`
   (`meals`, `menu_for` (today or tomorrow), `header`, `footer`, `no_repeat_days`, `veg_only_days` such as `["Tue"]`, `cook_off_days` such as `["Sun"]`).
-- **Run it now:** Actions tab, "Nightly menu", "Run workflow".
+- **Run it now:** Actions tab, "Nightly menu", "Run workflow" (tick "redo" to replace a menu already made).
+- **Edit tonight's menu by hand:** change `menu.txt`, then run `python pick_menu.py --encode-only` and commit both files.
