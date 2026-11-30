@@ -1,21 +1,21 @@
-dish,meal,course,veg,not on,skip,goes with
-Idli,Breakfast,main,yes,,,"Coconut chutney, Sambar"
-Dosa,Breakfast,main,yes,,,"Coconut chutney, Tomato chutney, Sambar"
-Upma,Breakfast,main,yes,,,Coconut chutney
-Poha,Breakfast,main,yes,,,none
-Coconut chutney,Breakfast,side,yes,,,
-Tomato chutney,Breakfast,side,yes,,,
-Sambar,Breakfast,side,yes,,,
-Chapati,Dinner,base,yes,,,
-Rice,Dinner,base,yes,,,
-Dal tadka,Dinner,main,yes,,,
-Sambar,Dinner,main,yes,,,Rice
-Rajma,Dinner,main,yes,,,Rice
-Chicken curry,Dinner,main,no,Tue,,
-Egg curry,Dinner,main,no,Tue,,
-Paneer butter masala,Dinner,main,yes,,,Chapati
-Bhindi fry,Dinner,side,yes,,,
-Cabbage poriyal,Dinner,side,yes,,,
-Aloo gobi,Dinner,side,yes,,,
-Beans thoran,Dinner,side,yes,,,
-Carrot poriyal,Dinner,side,yes,,,
+dish,meal,course,veg,not on,skip,goes with,quantity,carries to dinner
+Idli,Breakfast,main,yes,,,"Coconut chutney, Sambar",,
+Dosa,Breakfast,main,yes,,,"Coconut chutney, Tomato chutney, Sambar",,
+Upma,Breakfast,main,yes,,,Coconut chutney,,
+Poha,Breakfast,main,yes,,,none,,
+Coconut chutney,Breakfast,side,yes,,,,,
+Tomato chutney,Breakfast,side,yes,,,,,
+Sambar,Breakfast,side,yes,,,,,yes
+Chapati,Dinner,base,yes,,,,,
+Rice,Dinner,base,yes,,,,,
+Dal tadka,Dinner,main,yes,,,,,
+Sambar,Dinner,main,yes,,,Rice,,
+Rajma,Dinner,main,yes,,,Rice,,
+Chicken curry,Dinner,main,no,Tue,,,,
+Egg curry,Dinner,main,no,Tue,,,,
+Paneer butter masala,Dinner,main,yes,,,Chapati,,
+Bhindi fry,Dinner,side,yes,,,,,
+Cabbage poriyal,Dinner,side,yes,,,,,
+Aloo gobi,Dinner,side,yes,,,,,
+Beans thoran,Dinner,side,yes,,,,,
+Carrot poriyal,Dinner,side,yes,,,,,
