@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Akka's Menu Calendar</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#2a2622;--mute:#7a7066;--line:#e8e1d6;--accent:#c2611f;--rice-bg:#fdf0d5;--rice:#8a5a00;--carry-bg:#e3f1e6;--carry:#2d6a3e;--sent-bg:#eef1f5;--sent:#4a5a70;--off:#f1ece4;--today:#c2611f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1916;--card:#25221e;--ink:#eee8df;--mute:#a59b8f;--line:#3a352f;--accent:#f0995a;--rice-bg:#3d2f12;--rice:#f2c66d;--carry-bg:#1e3524;--carry:#8fd3a2;--sent-bg:#2a3038;--sent:#aebcd0;--off:#211f1b;--today:#f0995a}}
+:root[data-theme="dark"]{--bg:#1b1916;--card:#25221e;--ink:#eee8df;--mute:#a59b8f;--line:#3a352f;--accent:#f0995a;--rice-bg:#3d2f12;--rice:#f2c66d;--carry-bg:#1e3524;--carry:#8fd3a2;--sent-bg:#2a3038;--sent:#aebcd0;--off:#211f1b;--today:#f0995a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+h1{margin:0 0 4px;font-size:26px}
+.sub{margin:0;color:var(--mute)}
+.bar{display:flex;align-items:center;gap:8px;margin:20px 0 12px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.bar h2{margin:0 auto 0 0;font-size:22px;min-width:0}
+button{white-space:nowrap;font:inherit;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+.stats{color:var(--mute);font-size:13px;margin:-4px 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow div{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:0 4px 4px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:110px;min-width:0}
+.cell.blank{background:transparent;border:none}
+.cell.empty,.cell.off{background:var(--off)}
+.cell.today{outline:2px solid var(--today);outline-offset:-1px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px}
+.dnum{font-weight:700}
+.dname{display:none}
+.offt{color:var(--mute);font-size:12.5px;font-style:italic;margin:4px 0 0}
+.meal+.meal{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.ml{font-size:11.5px;font-weight:600;color:var(--accent);display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+ul{margin:2px 0 0;padding-left:14px;font-size:13px}
+li{overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--mute);margin-top:6px;font-style:italic}
+.tag{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:99px;white-space:nowrap}
+.tag.rice{background:var(--rice-bg);color:var(--rice)}
+.tag.carry{background:var(--carry-bg);color:var(--carry)}
+.tag.sent{background:var(--sent-bg);color:var(--sent)}
+.tag.plan{background:var(--carry-bg);color:var(--carry)}
+footer{margin-top:24px;font-size:13px;color:var(--mute)}
+@media (max-width:860px){
+ .bar h2{font-size:18px} button{padding:8px 10px}
+ .dow{display:none}.grid{grid-template-columns:1fr}
+ .cell{min-height:0}.cell.blank,.cell.empty{display:none}
+ .cell.off{padding:6px 10px}.cell.off .dh{margin:0}
+ .dname{display:inline;font-weight:400;color:var(--mute);margin-left:6px}
+}
+</style></head><body><div class="wrap">
+<h1>Akka's Menu Calendar</h1>
+<p class="sub">Menus sent to Akka since September, plus the plan for the coming weeks. Sundays are her day off.</p>
+<div class="bar"><h2 id="mt"></h2><button id="prev" aria-label="Previous month">‹ Prev</button><button id="todayb">Today</button><button id="next" aria-label="Next month">Next ›</button></div>
+<div class="stats" id="stats"></div>
+<div class="legend"><span><span class="tag sent">sent</span> from the WhatsApp chat</span><span><span class="tag plan">planned</span> picked with the rules</span><span><span class="tag rice">rice</span> rice meal</span><span><span class="tag carry">sambar 2 times</span> morning sambar carries to dinner</span></div>
+<div class="dow"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div></div>
+<div class="grid" id="grid"></div>
+<footer>Planned days follow the rules: no rice at both meals, no rice breakfast after a rice dinner, no back-to-back rice dinners, and no repeats within 7 days. Changes made at the 7 PM review go to Akka and may differ from this plan. Rice tags on past days are a best guess from the dishes.</footer>
+</div>
+<script>
+const D=%%DATA%%;
+const keys=Object.keys(D).sort();
+const first=new Date(keys[0]+"T00:00"),last=new Date(keys[keys.length-1]+"T00:00");
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const pad=n=>String(n).padStart(2,"0"),key=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const now=new Date(),todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
+let y=now.getFullYear(),m=now.getMonth();
+const minI=first.getFullYear()*12+first.getMonth(),maxI=last.getFullYear()*12+last.getMonth();
+let cur=Math.min(Math.max(y*12+m,minI),maxI);
+try{const s=parseInt(localStorage.getItem("akka-month"));if(s>=minI&&s<=maxI)cur=s}catch(e){}
+const list=s=>s?"<ul>"+s.split(" + ").map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"";
+function render(){
+ y=Math.floor(cur/12);m=cur%12;
+ document.getElementById("mt").textContent=MN[m]+" "+y;
+ document.getElementById("prev").disabled=cur<=minI;document.getElementById("next").disabled=cur>=maxI;
+ const g=document.getElementById("grid");let h="";
+ const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ for(let i=0;i<lead;i++)h+='<div class="cell blank"></div>';
+ let ns=0,np=0;
+ for(let d=1;d<=days;d++){
+  const k=key(y,m,d),dow=new Date(y,m,d).getDay(),r=D[k],t=k===todayK?" today":"";
+  const head='<div class="dh"><span><span class="dnum">'+d+'</span><span class="dname">'+DN[dow]+'</span></span>'+(r?'<span class="tag '+r.k+'">'+(r.k==="sent"?"sent":"planned")+'</span>':"")+'</div>';
+  if(!r){h+='<div class="cell '+(dow===0?"off":"empty")+t+'">'+head+(dow===0?'<p class="offt">Day off</p>':"")+'</div>';continue}
+  r.k==="sent"?ns++:np++;
+  let x='<div class="cell'+t+'">'+head;
+  if(r.b)x+='<div class="meal"><div class="ml">☀️ Breakfast'+(r.br?' <span class="tag rice">rice</span>':"")+(r.c?' <span class="tag carry">sambar 2 times</span>':"")+'</div>'+list(r.b)+'</div>';
+  if(r.d)x+='<div class="meal"><div class="ml">🌙 Dinner'+(r.dr?' <span class="tag rice">rice</span>':"")+'</div>'+list(r.d)+'</div>';
+  if(r.n)x+='<div class="note">'+esc(r.n)+'</div>';
+  h+=x+'</div>';
+ }
+ g.innerHTML=h;
+ document.getElementById("stats").textContent=[ns?ns+" days sent":"",np?np+" days planned":""].filter(Boolean).join(" · ")||"No menus this month";
+ try{localStorage.setItem("akka-month",cur)}catch(e){}
+}
+document.getElementById("prev").onclick=()=>{cur--;render()};
+document.getElementById("next").onclick=()=>{cur++;render()};
+document.getElementById("todayb").onclick=()=>{cur=Math.min(Math.max(now.getFullYear()*12+now.getMonth(),minI),maxI);render()};
+render();
+</script>
+</body></html>
