@@ -24,6 +24,8 @@ button:disabled{opacity:.4;cursor:default}
 .cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:110px;min-width:0}
 .cell.blank{background:transparent;border:none}
 .cell.empty,.cell.off{background:var(--off)}
+.cell.out{opacity:.45;filter:grayscale(.6)}
+.cell.out .tag{display:none}
 .cell.today{outline:2px solid var(--today);outline-offset:-1px}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px}
 .dnum{font-weight:700}
@@ -43,7 +45,7 @@ footer{margin-top:24px;font-size:13px;color:var(--mute)}
 @media (max-width:860px){
  .bar h2{font-size:18px} button{padding:8px 10px}
  .dow{display:none}.grid{grid-template-columns:1fr}
- .cell{min-height:0}.cell.blank,.cell.empty{display:none}
+ .cell{min-height:0}.cell.blank,.cell.empty,.cell.out{display:none}
  .cell.off{padding:6px 10px}.cell.off .dh{margin:0}
  .dname{display:inline;font-weight:400;color:var(--mute);margin-left:6px}
 }
@@ -77,21 +79,24 @@ function render(){
  document.getElementById("prev").disabled=cur<=minI;document.getElementById("next").disabled=cur>=maxI;
  const g=document.getElementById("grid");let h="";
  const lead=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
- for(let i=0;i<lead;i++)h+='<div class="cell blank"></div>';
+ const total=Math.ceil((lead+days)/7)*7;
  let ns=0,np=0;
- for(let d=1;d<=days;d++){
-  const k=key(y,m,d),dow=new Date(y,m,d).getDay(),r=D[k],t=k===todayK?" today":"";
-  const head='<div class="dh"><span><span class="dnum">'+d+'</span><span class="dname">'+DN[dow]+'</span></span>'+(r?'<span class="tag '+r.k+'">'+(r.k==="sent"?"sent":"planned")+'</span>':"")+'</div>';
-  if(!r){h+='<div class="cell '+(dow===0?"off":"empty")+t+'">'+head+(dow===0?'<p class="offt">Day off</p>':"")+'</div>';continue}
-  r.k==="sent"?ns++:np++;
-  let x='<div class="cell'+t+'">'+head;
+ for(let i=0;i<total;i++){
+  const dt=new Date(y,m,1-lead+i),out=dt.getMonth()!==m;
+  const d=dt.getDate(),k=key(dt.getFullYear(),dt.getMonth(),d),dow=dt.getDay(),r=D[k];
+  const cls=(out?" out":"")+(k===todayK?" today":"");
+  const lbl=out?(d+" "+MN[dt.getMonth()].slice(0,3)):d;
+  const head='<div class="dh"><span><span class="dnum">'+lbl+'</span><span class="dname">'+DN[dow]+'</span></span>'+(r?'<span class="tag '+r.k+'">'+(r.k==="sent"?"sent":"planned")+'</span>':"")+'</div>';
+  if(!r){h+='<div class="cell '+(dow===0?"off":"empty")+cls+'">'+head+(dow===0?'<p class="offt">Day off</p>':"")+'</div>';continue}
+  if(!out)r.k==="sent"?ns++:np++;
+  let x='<div class="cell'+cls+'">'+head;
   if(r.b)x+='<div class="meal"><div class="ml">☀️ Breakfast'+(r.br?' <span class="tag rice">rice</span>':"")+(r.c?' <span class="tag carry">sambar 2 times</span>':"")+'</div>'+list(r.b)+'</div>';
   if(r.d)x+='<div class="meal"><div class="ml">🌙 Dinner'+(r.dr?' <span class="tag rice">rice</span>':"")+'</div>'+list(r.d)+'</div>';
   if(r.n)x+='<div class="note">'+esc(r.n)+'</div>';
   h+=x+'</div>';
  }
  g.innerHTML=h;
- document.getElementById("stats").textContent=[ns?ns+" days sent":"",np?np+" days planned":""].filter(Boolean).join(" · ")||"No menus this month";
+ document.getElementById("stats").textContent=[ns?ns+(ns===1?" day":" days")+" sent":"",np?np+(np===1?" day":" days")+" planned":""].filter(Boolean).join(" · ")||"No menus this month";
  try{localStorage.setItem("akka-month",cur)}catch(e){}
 }
 document.getElementById("prev").onclick=()=>{cur--;render()};
