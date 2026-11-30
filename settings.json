@@ -7,7 +7,7 @@
   "menu_for": "tomorrow",
   "header": "Hi Akka!\nMenu for {day} {date}:",
   "footer": "",
-  "no_repeat_days": 5,
+  "no_repeat_days": 7,
   "veg_only_days": [],
   "cook_off_days": [
     "Sun"
@@ -16,5 +16,6 @@
   "meal_labels": {
     "Breakfast": "☀️ *Breakfast*",
     "Dinner": "🌙 *Dinner*"
-  }
+  },
+  "combos_gid": 1012187557
 }

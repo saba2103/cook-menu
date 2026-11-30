@@ -1,0 +1,101 @@
+"""Pick a breakfast + dinner from the "Combos" tab: full combinations already
+sent to the cook, instead of building meals dish by dish.
+
+Rules (from Saba):
+- no rice dish for both breakfast and dinner on the same day
+  (except "sambar 2 times" days: the morning sambar is eaten with rice at night)
+- if last night's dinner had rice, no rice breakfast (e.g. pongal) today
+- no rice dinner two nights in a row
+- a breakfast marked "sambar for dinner" is followed by a "sides only" dinner
+- a combo isn't repeated within `no_repeat_days`
+- breakfast and dinner don't share a dish (e.g. omelette in both)
+"""
+import random
+import re
+from datetime import datetime, timedelta
+
+YES = ("yes", "y", "true", "1")
+
+
+def parse_combos(rows):
+    combos = []
+    for row in rows:
+        row = {(k or "").strip().lower(): (v or "").strip() for k, v in row.items()}
+        menu, meal = row.get("menu", ""), row.get("meal", "").lower()
+        if not menu or meal not in ("breakfast", "dinner") or row.get("skip", "").lower() in YES:
+            continue
+        try:
+            times = float(row.get("times sent") or 0)
+        except ValueError:
+            times = 0
+        combos.append({
+            "meal": meal,
+            "menu": menu,
+            "rice": row.get("rice", "").lower() in YES,
+            "carry": row.get("sambar for dinner", "").lower() in YES,
+            "sides_only": row.get("sides only", "").lower() in YES,
+            "weight": 1 + min(times, 5),  # favourites come up a bit more often
+        })
+    return combos
+
+
+def items(c):
+    """Dish names in a combo without quantities: 'Egg curry (2 eggs)' -> 'egg curry'."""
+    return {re.sub(r"\(.*?\)", "", x).strip().lower() for x in c["menu"].split("+") if x.strip()}
+
+
+def pick(combos, history_rows, for_date, settings):
+    gap = int(settings.get("no_repeat_days", 5))
+    rng = random.Random(for_date.isoformat())
+    last_served = {}
+    for r in history_rows:
+        if r["date"] >= for_date.isoformat():
+            continue
+        for m in r["dishes"].split(" | "):
+            last_served[m] = max(last_served.get(m, ""), r["date"])
+    yday = (for_date - timedelta(days=1)).isoformat()
+    prev = next((r for r in history_rows if r["date"] == yday), None)
+    prev_dinner_rice = bool(prev and (prev.get("dinner_rice") or "").lower() in YES)
+
+    def fresh(c):
+        d = last_served.get(c["menu"])
+        return not d or (for_date - datetime.fromisoformat(d).date()).days >= gap
+
+    def choose(cands):
+        pool = [c for c in cands if fresh(c)] or sorted(cands, key=lambda c: last_served.get(c["menu"], ""))[:3]
+        if not pool:
+            return None
+        return rng.choices(pool, weights=[c["weight"] for c in pool])[0]
+
+    bf_cands = [c for c in combos if c["meal"] == "breakfast"
+                and not (prev_dinner_rice and (c["rice"] or c["carry"]))]
+    breakfast = choose(bf_cands)
+
+    dn_cands = [c for c in combos if c["meal"] == "dinner"]
+    if breakfast and breakfast["carry"]:
+        dn_cands = [c for c in dn_cands if c["sides_only"]]
+    else:
+        dn_cands = [c for c in dn_cands if not c["sides_only"]]
+        if (breakfast and breakfast["rice"]) or prev_dinner_rice:
+            dn_cands = [c for c in dn_cands if not c["rice"]]
+    if breakfast:  # don't repeat a dish (e.g. omelette, egg curry) in both meals
+        dn_cands = [c for c in dn_cands if not (items(c) & items(breakfast))] or dn_cands
+    dinner = choose(dn_cands)
+    return breakfast, dinner
+
+
+def build_message(breakfast, dinner, settings, for_date):
+    labels = settings.get("meal_labels", {})
+    bullet = settings.get("bullet", "- ")
+    lines = [settings.get("header", "Menu for {day} {date}:").format(
+        date=for_date.strftime("%d/%m"), day=for_date.strftime("%A"))]
+    for meal, combo in (("Breakfast", breakfast), ("Dinner", dinner)):
+        if not combo:
+            continue
+        items = [x.strip() for x in combo["menu"].split("+") if x.strip()]
+        if meal == "Dinner" and breakfast and breakfast["carry"]:
+            items.insert(0, "Sambar (from morning)")
+        lines += ["", labels.get(meal, f"*{meal}*")] + [f"{bullet}{x}" for x in items]
+    if settings.get("footer"):
+        lines += ["", settings["footer"]]
+    return "\n".join(lines)

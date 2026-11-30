@@ -182,6 +182,54 @@ def build_message(menu, settings, for_date):
     return "\n".join(lines)
 
 
+def read_sheet_tab(settings, gid, backup_name):
+    """Read one tab of the Google Sheet as CSV rows; keep a backup copy."""
+    url = (os.environ.get("SHEET_URL") or settings.get("sheet_url") or "").strip()
+    local = os.path.join(HERE, backup_name)
+    text = None
+    if url:
+        try:
+            m = re.search(r"/spreadsheets/d/([a-zA-Z0-9_-]+)", url)
+            csv_url = f"https://docs.google.com/spreadsheets/d/{m.group(1)}/export?format=csv&gid={gid}"
+            with urllib.request.urlopen(csv_url, timeout=30) as r:
+                fetched = r.read().decode("utf-8-sig")
+            if "<html" not in fetched[:500].lower():
+                text = fetched
+                with open(local, "w", encoding="utf-8") as f:
+                    f.write(fetched)
+        except Exception as e:
+            print(f"WARNING: couldn't read the sheet ({e}). Using last saved copy.")
+    if text is None:
+        with open(local, encoding="utf-8-sig") as f:
+            text = f.read()
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def combos_main(settings, for_date):
+    import combos as cb
+    all_combos = cb.parse_combos(read_sheet_tab(settings, settings["combos_gid"], "combos.csv"))
+    path = os.path.join(HERE, "history.csv")
+    rows = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    breakfast, dinner = cb.pick(all_combos, rows, for_date, settings)
+    message = cb.build_message(breakfast, dinner, settings, for_date)
+    with open(os.path.join(HERE, "menu.txt"), "w", encoding="utf-8") as f:
+        f.write(message)
+    with open(os.path.join(HERE, "menu_encoded.txt"), "w", encoding="utf-8") as f:
+        f.write(urllib.parse.quote(message, safe=""))
+    rows = [r for r in rows if r["date"] != for_date.isoformat()]
+    rows.append({"date": for_date.isoformat(),
+                 "dishes": " | ".join(c["menu"] for c in (breakfast, dinner) if c),
+                 "dinner_rice": "yes" if dinner and dinner["rice"] else "no"})
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["date", "dishes", "dinner_rice"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows[-90:])
+    print(message)
+
+
 def encode_only():
     """After menu.txt is edited by hand, refresh the WhatsApp-ready copy."""
     with open(os.path.join(HERE, "menu.txt"), encoding="utf-8") as f:
@@ -202,6 +250,8 @@ def main():
     if DAYS[for_date.weekday()] in off:
         print(f"Cook is off on {for_date:%A}. No menu today.")
         return
+    if settings.get("combos_gid") is not None:
+        return combos_main(settings, for_date)
     dishes = load_dishes(settings)
     if not dishes:
         raise SystemExit("No dishes found. Check the sheet or dishes.csv.")
