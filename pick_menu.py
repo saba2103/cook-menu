@@ -69,6 +69,8 @@ def load_dishes(settings):
             "veg": (row.get("veg") or "yes").lower() in ("yes", "y", "true", "1", "veg"),
             "not_on": {d.strip().lower()[:3] for d in re.split(r"[,/ ]+", row.get("not on", "") or row.get("not_on", "")) if d.strip()},
             "skip": (row.get("skip") or "").lower() in ("yes", "y", "true", "1"),
+            "carries": (row.get("carries to dinner") or row.get("carries") or "").lower() in ("yes", "y", "true", "1"),
+            "qty": row.get("quantity") or row.get("qty") or "",
             "goes_with": {g.strip().lower() for g in (row.get("goes with") or row.get("goes_with") or "").split(",") if g.strip()},
         })
     return dishes
@@ -104,13 +106,14 @@ def goes_together(a, b, meal_dishes):
 
 
 def pick(dishes, settings, last_served, for_date):
-    """Return [(meal, [dish, ...]), ...] for the day."""
+    """Return [(meal, [(dish, note), ...]), ...] for the day."""
     day = DAYS[for_date.weekday()]
     veg_only = day in [d.lower()[:3] for d in settings.get("veg_only_days", [])]
     gap = int(settings.get("no_repeat_days", 5))
     rng = random.Random(for_date.isoformat())
     used_today = set()
     result = []
+    carried = []  # (dish, from_meal) made extra in an earlier meal, e.g. breakfast sambar
     for meal in settings.get("meals", ["Dinner"]):
         meal_dishes = [d for d in dishes if not d["meals"] or meal.lower() in d["meals"]]
         courses = []
@@ -120,7 +123,19 @@ def pick(dishes, settings, last_served, for_date):
         # Courses whose dishes list "goes with" are picked first, so they lead the combination.
         courses.sort(key=lambda c: not any(d["goes_with"] for d in meal_dishes if d["course"] == c))
         chosen = []
+        notes = {}
+        # A carried dish fills its slot here: use this meal's row of the same name
+        # (so its course and "goes with" apply), else treat it as the main.
+        for d, from_meal in carried:
+            here = next((x for x in meal_dishes if x["dish"].lower() == d["dish"].lower()), None)
+            here = here or dict(d, course="main", goes_with=set())
+            chosen.append(here)
+            notes[id(here)] = f"from {from_meal.lower()}"
+        carried = []
+        filled = {c["course"] for c in chosen}
         for course in courses:
+            if course in filled:
+                continue
             if any(c["goes_with"] == {"none"} for c in chosen):
                 break  # e.g. poha comes alone
             ok = [d for d in meal_dishes if d["course"] == course and not d["skip"]
@@ -136,8 +151,11 @@ def pick(dishes, settings, last_served, for_date):
             pick_one = rng.choice(pool)
             used_today.add(pick_one["dish"])
             chosen.append(pick_one)
+            if pick_one["carries"] and meal != settings.get("meals", ["Dinner"])[-1]:
+                carried.append((pick_one, meal))
+                notes[id(pick_one)] = "2 times"
         if chosen:
-            result.append((meal, chosen))
+            result.append((meal, [(d, notes.get(id(d), "")) for d in chosen]))
     return result
 
 
@@ -147,7 +165,9 @@ def build_message(menu, settings, for_date):
     for meal, chosen in menu:
         if len(menu) > 1:
             lines += ["", f"*{meal}*"]
-        lines += [f"- {d['dish']}" for d in chosen]
+        for d, note in chosen:
+            extra = [x for x in (d["qty"], note) if x]
+            lines.append(f"- {d['dish']}" + (f" ({', '.join(extra)})" if extra else ""))
     if settings.get("footer"):
         lines += ["", settings["footer"]]
     return "\n".join(lines)
@@ -179,7 +199,7 @@ def main():
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             rows = [r for r in csv.DictReader(f) if r["date"] != for_date.isoformat()]
-    rows.append({"date": for_date.isoformat(), "dishes": " | ".join(d["dish"] for _, chosen in menu for d in chosen)})
+    rows.append({"date": for_date.isoformat(), "dishes": " | ".join(dict.fromkeys(d["dish"] for _, chosen in menu for d, _ in chosen))})
     with open(path, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["date", "dishes"])
         w.writeheader()
