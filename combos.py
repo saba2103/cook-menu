@@ -99,6 +99,10 @@ def pick(combos, history_rows, for_date, settings):
                 recent_bf |= {i for i in items({"menu": m}) if not STAPLE.search(i)}
     bf_cands = [c for c in combos if c["meal"] == "breakfast"
                 and not (prev_dinner_rice and (c["rice"] or c["carry"]))]
+    # No same chutney at breakfast on back-to-back cooking days.
+    last = max((r for r in history_rows if r["date"] < for_date.isoformat()), key=lambda r: r["date"], default=None)
+    last_chutney = {i for i in items({"menu": last["dishes"].split(" | ")[0]}) if "chutney" in i} if last else set()
+    bf_cands = [c for c in bf_cands if not (items(c) & last_chutney)] or bf_cands
     breakfast = choose([c for c in bf_cands if not (items(c) & recent_bf)] or bf_cands)
 
     dn_cands = [c for c in combos if c["meal"] == "dinner"]
