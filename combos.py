@@ -8,6 +8,8 @@ Rules (from Saba):
 - no rice dinner two nights in a row
 - a breakfast marked "sambar for dinner" is followed by a "sides only" dinner
 - a combo isn't repeated within `no_repeat_days`
+- variety: a breakfast/dinner "family" (idli, dosa, pongal, poori...) used in the
+  last 2 days is less likely, one not had for a week is more likely
 - breakfast and dinner don't share a dish (e.g. omelette in both)
 """
 import random
@@ -44,6 +46,11 @@ def items(c):
     return {re.sub(r"\(.*?\)", "", x).strip().lower() for x in c["menu"].split("+") if x.strip()}
 
 
+def family(menu):
+    first = menu.split("+")[0].strip().lower()
+    return re.sub(r"\(.*?\)", "", first).split()[0] if first else ""
+
+
 def pick(combos, history_rows, for_date, settings):
     gap = int(settings.get("no_repeat_days", 5))
     rng = random.Random(for_date.isoformat())
@@ -61,11 +68,26 @@ def pick(combos, history_rows, for_date, settings):
         d = last_served.get(c["menu"])
         return not d or (for_date - datetime.fromisoformat(d).date()).days >= gap
 
+    # When did we last have each "family" (first word: idli, dosa, pongal, poori...)?
+    family_last = {}
+    for r in history_rows:
+        if r["date"] < for_date.isoformat():
+            for m in r["dishes"].split(" | "):
+                f = family(m)
+                family_last[f] = max(family_last.get(f, ""), r["date"])
+
+    def variety(c):
+        d = family_last.get(family(c["menu"]))
+        if not d:
+            return 3.0
+        days = (for_date - datetime.fromisoformat(d).date()).days
+        return 0.3 if days <= 2 else (3.0 if days >= 7 else 1.0)
+
     def choose(cands):
         pool = [c for c in cands if fresh(c)] or sorted(cands, key=lambda c: last_served.get(c["menu"], ""))[:3]
         if not pool:
             return None
-        return rng.choices(pool, weights=[c["weight"] for c in pool])[0]
+        return rng.choices(pool, weights=[c["weight"] * variety(c) for c in pool])[0]
 
     bf_cands = [c for c in combos if c["meal"] == "breakfast"
                 and not (prev_dinner_rice and (c["rice"] or c["carry"]))]

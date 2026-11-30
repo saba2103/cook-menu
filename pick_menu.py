@@ -213,7 +213,19 @@ def combos_main(settings, for_date):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
-    breakfast, dinner = cb.pick(all_combos, rows, for_date, settings)
+    breakfast, dinner = None, None
+    plan_path = os.path.join(HERE, "plan.csv")
+    if os.path.exists(plan_path):
+        by_menu = {(c["meal"], c["menu"]): c for c in all_combos}
+        with open(plan_path, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["date"] == for_date.isoformat():
+                    breakfast = by_menu.get(("breakfast", r["breakfast"])) or {
+                        "meal": "breakfast", "menu": r["breakfast"], "rice": False, "carry": False}
+                    dinner = by_menu.get(("dinner", r["dinner"])) or {
+                        "meal": "dinner", "menu": r["dinner"], "rice": False, "sides_only": False}
+    if not (breakfast and dinner):
+        breakfast, dinner = cb.pick(all_combos, rows, for_date, settings)
     message = cb.build_message(breakfast, dinner, settings, for_date)
     with open(os.path.join(HERE, "menu.txt"), "w", encoding="utf-8") as f:
         f.write(message)
