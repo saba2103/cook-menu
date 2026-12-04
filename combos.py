@@ -64,7 +64,8 @@ def pick(combos, history_rows, for_date, settings):
         for m in r["dishes"].split(" | "):
             last_served[m] = max(last_served.get(m, ""), r["date"])
     yday = (for_date - timedelta(days=1)).isoformat()
-    prev = next((r for r in history_rows if r["date"] == yday), None)
+    # Previous cooking day (Saturday counts as the day before Monday).
+    prev = max((r for r in history_rows if r["date"] < for_date.isoformat()), key=lambda r: r["date"], default=None)
     prev_dinner_rice = bool(prev and (prev.get("dinner_rice") or "").lower() in YES)
 
     def fresh(c):
