@@ -27,3 +27,27 @@ date,day,breakfast,dinner,breakfast_rice,dinner_rice,sambar_for_dinner
 2026-12-31,Thu,Puttu (1.5) + Kadala curry (boil all the chickpeas),Chapati + Channa masala,no,no,no
 2027-01-01,Fri,Poori + Potato masala,Masala chapati (7) + Egg curry,no,no,no
 2027-01-02,Sat,Egg dosa (7) + Tomato chutney,Aloo paratha (7) + Pudina chutney,no,no,no
+2027-01-04,Mon,Dosa + Egg curry,Rasam + Chicken fry + Palak dal fry,no,yes,no
+2027-01-05,Tue,Rava dosa (9) + Tomato chutney,Paneer parotta (7) + Egg pepper fry (5 eggs),no,no,no
+2027-01-06,Wed,Ragi koozh + Ragi roti with onion (4) + Kara chutney,Chapati + Paneer curry,no,no,no
+2027-01-07,Thu,Idli (7) + Red chutney,Chicken fry,no,yes,no
+2027-01-08,Fri,Puttu (1.5) + Kadala curry (boil all the chickpeas),Paneer paratha + Pudina chutney,no,no,no
+2027-01-09,Sat,Podi dosa (4) + Dosa (4) + Red chutney,Chapati + Chicken curry,no,no,no
+2027-01-11,Mon,Pongal + Masala vada + Sambar,Rasam + Chicken gravy,yes,yes,no
+2027-01-12,Tue,Poori + Potato masala,Masala chapati (7) + Egg curry,no,no,no
+2027-01-13,Wed,Onion uthappam + Groundnut chutney + Vada,Chapati (8) + Chicken chukka,no,no,no
+2027-01-14,Thu,Idli (7) + Onion chutney,Aloo paratha (8) + Coriander chutney,no,no,no
+2027-01-15,Fri,Egg dosa (4) + Dosa (3) + Red chutney,Paruppu dal + Keerai kootu + Potato fry,no,yes,no
+2027-01-16,Sat,Poori + Channa masala,Masala chapati (7) + Green chutney,no,no,no
+2027-01-18,Mon,Rava dosa (9) + Tomato chutney,Chicken biryani + Egg fry (4),no,yes,no
+2027-01-19,Tue,Puttu (1.5) + Kadala curry (boil all the chickpeas),Aloo paratha (7) + Pudina chutney,no,no,no
+2027-01-20,Wed,Wheat dosa (6) + Tomato chutney,Ennai kathirikai kuzhambu + Karunai kizhangu fry,no,yes,no
+2027-01-21,Thu,Podi dosa (4) + Dosa (4) + Red chutney,Chapati + Potato gravy,no,no,no
+2027-01-22,Fri,Idli (5) + Tomato chutney,Rasam + Soya cutlet (add moong dal if possible),no,yes,no
+2027-01-23,Sat,Dosa + Red chutney,Paneer parotta + Green chutney,no,no,no
+2027-01-25,Mon,Rava dosa (9) + Tomato chutney,Chicken fry,no,yes,no
+2027-01-26,Tue,Onion uthappam + Groundnut chutney + Vada,Paneer parotta (8) + Egg curry (2 eggs),no,no,no
+2027-01-27,Wed,Poori + Potato masala,Dal + Rasam + Egg fry (5),no,yes,no
+2027-01-28,Thu,"Dosa (5, 3 egg dosa) + Coconut chutney",Chapati + Potato fry + Kothavarangai poriyal,no,no,no
+2027-01-29,Fri,Appam (6) + Chicken curry,Rasam + Chicken gravy,no,yes,no
+2027-01-30,Sat,Ragi roti with onion (4) + Tomato chutney,Masala chapati (7) + Egg curry,no,no,no
